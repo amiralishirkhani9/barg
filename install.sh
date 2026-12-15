@@ -371,7 +371,7 @@ if [ ! -x "$INSTALL_DIR/.venv/bin/python" ]; then
   "$PYTHON" -m venv "$INSTALL_DIR/.venv"
 fi
 "$INSTALL_DIR/.venv/bin/pip" install --quiet --upgrade pip
-"$INSTALL_DIR/.venv/bin/pip" install --quiet -r "$SRC_DIR/requirements.txt"
+"$INSTALL_DIR/.venv/bin/pip" install --quiet -r "$SRC_DIR/requirements.txt" "PySide6-Essentials>=6.6"
 
 # 4) Launcher + desktop entry (shows up in the app menu as «برگ»)
 cat > "$BIN_DIR/barg" <<EOF
