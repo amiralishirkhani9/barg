@@ -363,8 +363,11 @@ ICON_B64
 cp "$ICON_DIR/barg.png" "$INSTALL_DIR/barg.png"
 
 # 3) Virtualenv with core + UI dependencies
+if [ -x "$INSTALL_DIR/.venv/bin/python" ]; then
+  ver=$("$INSTALL_DIR/.venv/bin/python" -c 'import sys; print(sys.version_info[1])')
+  if [ "$ver" -ge 14 ]; then rm -rf "$INSTALL_DIR/.venv"; fi
+fi
 if [ ! -x "$INSTALL_DIR/.venv/bin/python" ]; then
-  rm -rf "$INSTALL_DIR/.venv"
   "$PYTHON" -m venv "$INSTALL_DIR/.venv"
 fi
 "$INSTALL_DIR/.venv/bin/pip" install --quiet --upgrade pip
