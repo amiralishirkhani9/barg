@@ -2,6 +2,9 @@
 # Barg for Fedora — one-command, user-level install (no sudo needed
 # unless python3/git are missing). Idempotent: safe to re-run.
 set -euo pipefail
+# pip temp files on disk, not small tmpfs
+mkdir -p "$HOME/.cache/barg-tmp"
+export TMPDIR="$HOME/.cache/barg-tmp"
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 INSTALL_DIR="$HOME/.local/share/barg"
@@ -11,9 +14,14 @@ ICON_DIR="$HOME/.local/share/icons/hicolor/256x256/apps"
 
 # 1) System prerequisites (only step that may ask for sudo)
 missing=()
-command -v python3 >/dev/null || missing+=(python3)
+# onnxruntime has no wheels for very new Python (3.14+); prefer 3.12/3.13
+PYTHON=""
+for cand in python3.12 python3.13 python3; do
+  if command -v "$cand" >/dev/null; then PYTHON="$cand"; break; fi
+done
+[ -n "$PYTHON" ] || missing+=(python3.12)
 command -v git >/dev/null || missing+=(git)
-python3 -c 'import venv' 2>/dev/null || missing+=(python3)
+$PYTHON -c 'import venv' 2>/dev/null || missing+=(python3)
 ldconfig -p 2>/dev/null | grep -q 'libEGL\.so' || missing+=(mesa-libEGL)
 ldconfig -p 2>/dev/null | grep -q 'libxkbcommon\.so' || missing+=(libxkbcommon)
 if [ "${#missing[@]}" -gt 0 ]; then
@@ -356,7 +364,8 @@ cp "$ICON_DIR/barg.png" "$INSTALL_DIR/barg.png"
 
 # 3) Virtualenv with core + UI dependencies
 if [ ! -x "$INSTALL_DIR/.venv/bin/python" ]; then
-  python3 -m venv "$INSTALL_DIR/.venv"
+  rm -rf "$INSTALL_DIR/.venv"
+  "$PYTHON" -m venv "$INSTALL_DIR/.venv"
 fi
 "$INSTALL_DIR/.venv/bin/pip" install --quiet --upgrade pip
 "$INSTALL_DIR/.venv/bin/pip" install --quiet -r "$SRC_DIR/requirements.txt"
