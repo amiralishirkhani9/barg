@@ -95,3 +95,14 @@ Barg is a SwiftUI app with its whole pipeline in a Swift package, a WinUI 3
 app for Windows with the same pipeline in C#, and a Python prototype that
 serves as their reference. Building, releasing, the architecture
 and accuracy measurements are in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
+
+## Fedora / Linux
+
+A PySide6 GUI port for Fedora (and other Linux desktops) lives in this fork.
+Install everything (core + GUI + desktop entry) with one command:
+
+```bash
+git clone https://github.com/amiralishirkhani9/barg.git && cd barg && ./install.sh
+```
+
+Then launch **برگ** from your app menu, or run `barg`.
